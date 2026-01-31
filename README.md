@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Cashflow Assistant 🐀➡️🚀
 
-## Getting Started
+**Your digital banker for the Cashflow board game**
 
-First, run the development server:
+Tired of shuffling paper financial statements and doing mental math while playing Cashflow? This app handles all the banking so you can focus on making deals and escaping the rat race!
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+![Victory Screenshot](https://via.placeholder.com/800x400?text=Alex+Wins!+Welcome+to+the+fast+track!)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## What is this?
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Cashflow Assistant is a companion app for Robert Kiyosaki's **Cashflow 101** board game. One player runs the app on a tablet or laptop and acts as the banker for everyone.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Instead of paper financial statements, the app:
+- Tracks everyone's cash, income, expenses, and assets
+- Calculates cashflow automatically (no more math errors!)
+- Logs every transaction so you can see game history
+- Celebrates when someone escapes the rat race! 🎉
 
-## Learn More
+## How to Play
 
-To learn more about Next.js, take a look at the following resources:
+### 1. Start a New Game
+Add 1-4 players and pick their professions (Doctor, Janitor, Teacher, etc.). The app automatically sets up their starting cash and financial statements.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 2. Use the Banker Dashboard
+Select a player, then use the action buttons:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Action | When to Use |
+|--------|-------------|
+| **Payday** | Player passes payday on the board |
+| **Take Loan** | Player needs cash from the bank |
+| **Repay Loan** | Player pays back a bank loan |
+| **Pay Off Debt** | Player pays down mortgage, car loan, etc. |
+| **Pay Cash** | Doodads, charity, or any cash payment |
+| **Receive Cash** | Selling items, gifts, or other income |
+| **Add Child** | Player lands on "Baby" space |
+| **Buy Asset** | Player buys real estate, stocks, or business |
+| **Sell Asset** | Player sells an investment |
 
-## Deploy on Vercel
+### 3. Watch the Freedom Progress
+Each player card shows how close they are to financial freedom. When passive income exceeds expenses... 🎊 CONFETTI TIME!
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Features You'll Love
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **No more math mistakes** - Cashflow calculates automatically
+- **Beautiful financial statements** - Tap any player to see their full breakdown
+- **Transaction history** - See exactly what happened during the game
+- **Victory celebrations** - Confetti and trophy badges for winners
+- **Fun messages** - The app has personality! ("Cha-ching! Payday is here.")
+
+## Running the App
+
+### Option 1: Quick Start
+1. Make sure you have [Node.js](https://nodejs.org/) installed
+2. Open a terminal in this folder
+3. Run these commands:
+   ```
+   npm install
+   npm run dev
+   ```
+4. Open http://localhost:3000 in your browser
+
+### Option 2: On Your Phone/Tablet
+Run the app on your computer, then open the same URL on your tablet using your computer's local IP address (like `http://192.168.1.100:3000`).
+
+## Tips for Game Night
+
+- **Use a tablet** - The app works great on iPad or Android tablets
+- **One banker** - Designate one person to operate the app
+- **Double-check big moves** - Use "View Full Statement" to verify complex transactions
+- **Don't forget children!** - Tap "Add Child" when someone lands on the baby space
+
+## Easter Eggs 🥚
+
+There might be some hidden surprises... try the Konami code? 👀
+
+---
+
+*Built with love for Cashflow players everywhere. Now go escape that rat race!*
