@@ -731,6 +731,81 @@ export function formatCashflow(amount: number): string {
 }
 ```
 
+### Action Messages
+
+```typescript
+// src/utils/actionMessages.ts
+
+const PAYDAY_MESSAGES = [
+  "Payday! The 9-to-5 delivers",
+  "Another pay cycle complete",
+  "Salary deposited. The grind continues",
+  "Working for the man pays off... for now",
+  "Direct deposit hits different",
+]
+
+const TAKE_LOAN_MESSAGES = [
+  "The bank approves. They always do... with strings attached",
+  "Borrowed money. The bank sends its regards",
+  "Loan secured. Remember: debt is a tool, not a lifestyle",
+  "The banker slides the cash across. Clock's ticking",
+  "Credit approved! Interest starts... now",
+]
+
+// ... more message arrays for each action type
+
+export function getActionMessage(type: TransactionType): string {
+  const messages = MESSAGE_MAP[type]
+  return messages[Math.floor(Math.random() * messages.length)]
+}
+```
+
+### Sounds
+
+```typescript
+// src/utils/sounds.ts
+
+const SOUNDS = {
+  payday: '/sounds/cash-register.mp3',
+  payCash: '/sounds/coins.mp3',
+  buyAsset: '/sounds/stamp.mp3',
+  victory: '/sounds/fanfare.mp3',
+}
+
+let soundEnabled = true
+
+export function setSoundEnabled(enabled: boolean) {
+  soundEnabled = enabled
+  localStorage.setItem('soundEnabled', String(enabled))
+}
+
+export function playSound(sound: keyof typeof SOUNDS) {
+  if (!soundEnabled) return
+  const audio = new Audio(SOUNDS[sound])
+  audio.play().catch(() => {}) // Ignore autoplay restrictions
+}
+```
+
+### Freedom Calculation
+
+```typescript
+// src/utils/calculations.ts (additions)
+
+export function calculateFreedomProgress(player: Player): number {
+  const passiveIncome = calculatePassiveIncome(player.assets)
+  const totalExpenses = calculateTotalExpenses(player)
+
+  if (totalExpenses === 0) return 100 // Edge case: no expenses = free
+  return Math.min(100, (passiveIncome / totalExpenses) * 100)
+}
+
+export function hasExitedRatRace(player: Player): boolean {
+  const passiveIncome = calculatePassiveIncome(player.assets)
+  const totalExpenses = calculateTotalExpenses(player)
+  return passiveIncome >= totalExpenses
+}
+```
+
 ---
 
 ## Default Professions Data
@@ -810,15 +885,28 @@ export function getProfessionById(id: string): Profession | undefined {
 
 ## Component Breakdown
 
+### Core Components
+
 | Component | Props | Purpose |
 |-----------|-------|---------|
-| `PlayerCard` | `player: Player, isSelected: boolean, onSelect: () => void` | Summary card showing name, cash, cashflow |
+| `PlayerCard` | `player: Player, isSelected: boolean, onSelect: () => void` | Summary card showing name, cash, cashflow, freedom progress |
 | `ActionButtons` | `playerId: string` | Grid of banker action buttons |
 | `ActionModal` | `action: ActionType, playerId: string, onClose: () => void` | Form modal for specific action |
 | `TransactionLog` | `transactions: Transaction[], limit?: number` | Scrollable list of recent transactions |
 | `StatementView` | `player: Player` | Complete financial statement display |
 | `ProfessionSelect` | `value: string, onChange: (id: string) => void` | Dropdown to choose profession |
 | `CashflowIndicator` | `amount: number` | Green/red display of cashflow value |
+
+### Delight Components
+
+| Component | Props | Purpose |
+|-----------|-------|---------|
+| `FreedomProgress` | `player: Player` | Progress bar showing % to financial freedom |
+| `VictoryCelebration` | `player: Player, onDismiss: () => void` | Confetti + banner overlay for winners |
+| `AnimatedNumber` | `value: number, format?: 'currency'` | Number that animates between values |
+| `Toast` | Via toast system | Action feedback with varied messages |
+| `WinnerBadge` | `size?: 'small' \| 'large'` | Trophy/winner indicator |
+| `DebtProgress` | `current: number, original: number` | Circular progress for debt payoff |
 
 ---
 
@@ -1017,15 +1105,121 @@ Each phase includes specific testing steps following our strategy:
 
 ---
 
-### Phase 7: Polish
+### Phase 7: Exit the Rat Race
+
+**Goal:** Detect and celebrate when a player achieves financial freedom.
+
+**Build:**
+1. Create freedom progress calculation utility
+2. Add progress bar/indicator to PlayerCard
+3. Create win detection hook that monitors all players
+4. Build victory celebration overlay (confetti + banner)
+5. Add "WINNER" badge state to player cards
+6. Create celebration sound effect system (toggleable)
+
+**Test:**
+| Test | Method | Expected Result |
+|------|--------|-----------------|
+| Progress calculation | Player with 50% passive/expenses | Shows 50% progress |
+| Progress display | View player cards | Progress bar visible on each |
+| Win detection | Passive income = expenses | Victory triggers |
+| Confetti displays | Trigger win | Confetti animation plays |
+| Banner shows | Trigger win | "FREEDOM!" banner appears |
+| Winner badge | After winning | Badge persists on card |
+| Sound plays | Win with sound on | Victory sound plays |
+| Sound toggle | Turn sounds off | No sound on win |
+| Multiple winners | Two players win | Both get celebrations |
+
+**Browser check:** Confetti animation works in Chrome, Safari, Firefox.
+
+**Device check:** Celebration displays properly on tablet.
+
+---
+
+### Phase 8: Delight & Polish
+
+**Goal:** Add micro-animations, personality, and hidden delights throughout the app.
+
+**Build:**
+
+**8.1 Toast System & Action Messages**
+1. Install/create toast notification system
+2. Create message variation arrays for each action type
+3. Implement random message selection
+4. Add emoji prefixes to transaction log entries
+5. Style toasts with color coding (green/red/neutral)
+
+**8.2 Micro-Animations**
+1. Install Framer Motion (or use CSS transitions)
+2. Cash value roll animation (counting up/down)
+3. Card selection bounce effect
+4. Money in/out pulse effects (green/red)
+5. Smooth number transitions throughout app
+
+**8.3 Visual Feedback**
+1. Financial health border colors (green/yellow/red)
+2. Negative cashflow card tremble/pulse
+3. Liability progress rings
+4. Zero debt trophy badge
+5. Asset "shine" effect in statement view
+
+**8.4 Celebration Moments**
+1. Track "first time" events in store
+2. First asset celebration (sparkle + toast)
+3. Debt payoff animations (checkmark)
+4. Cash milestone toasts ($10k, $50k, $100k)
+5. Positive cashflow achievement (from negative)
+
+**8.5 Sound Effects**
+1. Create audio utility with toggle
+2. Add sound files (cha-ching, coins, stamp, fanfare)
+3. Settings toggle for sounds
+4. Connect sounds to appropriate actions
+
+**8.6 Easter Eggs**
+1. Konami code listener + secret effect
+2. Logo click counter + hidden animation
+3. Millionaire badge for $1M cash
+
+**8.7 Empty States & Personality**
+1. Personality-filled empty state messages
+2. Loading state messages ("Counting your money...")
+3. Helpful tooltips on complex actions
+
+**Test:**
+| Test | Method | Expected Result |
+|------|--------|-----------------|
+| Toast displays | Perform any action | Toast with varied message appears |
+| Message variety | Payday 5 times | Different messages shown |
+| Cash animation | Receive money | Numbers roll up smoothly |
+| Card bounce | Select card | Gentle bounce on selection |
+| Green pulse | Receive cash | Green glow radiates |
+| Red flash | Pay cash | Red tint flashes |
+| Health colors | Various CF states | Correct border colors |
+| Tremble effect | Negative CF player | Card subtly pulses red |
+| First asset toast | Buy first asset | Special celebration toast |
+| Debt payoff anim | Pay off car loan | Checkmark + toast |
+| Sounds work | Enable sounds, payday | Cha-ching plays |
+| Sounds toggle | Disable sounds | No sounds play |
+| Konami code | Enter code | Easter egg triggers |
+| Empty states | New game | Friendly messages shown |
+
+**Browser check:** Animations smooth in Chrome, Safari, Firefox.
+
+**Device check:** Animations performant on tablet, sounds work.
+
+---
+
+### Phase 9: Final QA & Polish
+
+**Goal:** Final refinements, edge cases, and comprehensive testing.
 
 **Build:**
 1. Add profession manager (view built-in, create custom professions)
 2. Confirmation dialogs for destructive actions (remove player, sell asset)
-3. Empty states (no players, no assets, no transactions)
-4. Loading states (if any async operations)
-5. Responsive design refinements for tablet
-6. Error handling and user feedback
+3. Responsive design refinements for tablet
+4. Error handling and user feedback
+5. Performance optimization (if needed)
 
 **Test:**
 | Test | Method | Expected Result |
@@ -1033,9 +1227,6 @@ Each phase includes specific testing steps following our strategy:
 | Custom profession creation | Create new profession | Appears in dropdown, usable for new player |
 | Confirm dialog - remove player | Click remove | Dialog appears, must confirm |
 | Confirm dialog - cancel | Click cancel in dialog | Action not taken, dialog closes |
-| Empty state - no players | New game, no players added | Helpful message shown |
-| Empty state - no assets | Player with no assets | "No assets yet" message |
-| Empty state - no transactions | New game start | "No transactions yet" message |
 | Error - invalid input | Enter text in number field | Validation error shown |
 | Touch targets | Tablet testing | All buttons ≥ 44px tap target |
 | Responsive breakpoints | Resize window | Smooth transitions, no broken layouts |
@@ -1046,10 +1237,12 @@ Each phase includes specific testing steps following our strategy:
 3. Start game
 4. Process 2 rounds of paydays for all players
 5. Take loans, buy assets, add children for various players
-6. View each player's statement
-7. Verify all calculations match expected values
-8. Refresh page — all state preserved
-9. End game
+6. One player exits the rat race (verify celebration)
+7. View each player's statement
+8. Verify all calculations match expected values
+9. Verify all animations and sounds work
+10. Refresh page — all state preserved
+11. End game
 
 **Browser check:** Full simulation in Chrome, Safari, Firefox.
 

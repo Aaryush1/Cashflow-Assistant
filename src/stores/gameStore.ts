@@ -25,7 +25,10 @@ interface GameStore extends GameState {
   receiveCash: (playerId: string, amount: number, description: string) => void
   addChild: (playerId: string) => void
   buyAsset: (playerId: string, asset: Omit<Asset, 'id'>) => void
-  sellAsset: (playerId: string, assetId: string, salePrice: number) => void
+  sellAsset: (playerId: string, assetId: string, salePrice: number, sharesToSell?: number, pricePerShare?: number) => void
+
+  // Win condition
+  markExitedRatRace: (playerId: string) => void
 }
 
 // ============================================
@@ -60,11 +63,12 @@ function calculateStartingCashflow(profession: Profession): number {
   return profession.salary - totalExpenses
 }
 
-function calculateCashflow(player: Player): number {
-  const passiveIncome = player.assets.reduce((sum, asset) => sum + asset.cashflow, 0)
-  const totalIncome = player.salary + passiveIncome
+function calculatePassiveIncome(player: Player): number {
+  return player.assets.reduce((sum, asset) => sum + asset.cashflow, 0)
+}
 
-  const totalExpenses =
+function calculateTotalExpenses(player: Player): number {
+  return (
     player.expenses.taxes +
     player.expenses.mortgage +
     player.expenses.schoolLoan +
@@ -73,8 +77,31 @@ function calculateCashflow(player: Player): number {
     player.expenses.otherExpenses +
     player.expenses.bankLoan +
     player.expenses.perChildExpense * player.children
+  )
+}
 
+function calculateCashflow(player: Player): number {
+  const passiveIncome = calculatePassiveIncome(player)
+  const totalIncome = player.salary + passiveIncome
+  const totalExpenses = calculateTotalExpenses(player)
   return totalIncome - totalExpenses
+}
+
+function calculateFreedomProgress(player: Player): number {
+  const passiveIncome = calculatePassiveIncome(player)
+  const totalExpenses = calculateTotalExpenses(player)
+
+  // Avoid division by zero - if no expenses, they're already free
+  if (totalExpenses === 0) return 100
+
+  // Calculate percentage (can exceed 100%)
+  return (passiveIncome / totalExpenses) * 100
+}
+
+function hasReachedFreedom(player: Player): boolean {
+  const passiveIncome = calculatePassiveIncome(player)
+  const totalExpenses = calculateTotalExpenses(player)
+  return passiveIncome >= totalExpenses
 }
 
 // ============================================
@@ -139,6 +166,7 @@ export const useGameStore = create<GameStore>()(
             bankLoan: 0,
           },
           assets: [],
+          hasExitedRatRace: false,
         }
 
         set((state) => ({
@@ -249,23 +277,33 @@ export const useGameStore = create<GameStore>()(
           players: state.players.map((p) => {
             if (p.id !== playerId) return p
 
-            const newLiabilities = { ...p.liabilities }
-            const newExpenses = { ...p.expenses }
+            const expenseKey = expenseKeyMap[liabilityType]
+            const currentBalance = p.liabilities[liabilityType]
+            const currentPayment = p.expenses[expenseKey]
+
+            // Calculate how much of the balance we're paying off
+            const actualPayment = Math.min(amount, currentBalance)
+            const payoffRatio = currentBalance > 0 ? actualPayment / currentBalance : 1
 
             // Reduce liability balance
-            newLiabilities[liabilityType] = Math.max(0, newLiabilities[liabilityType] - amount)
+            const newBalance = Math.max(0, currentBalance - actualPayment)
 
-            // If fully paid off, remove the expense payment
-            if (newLiabilities[liabilityType] === 0) {
-              const expenseKey = expenseKeyMap[liabilityType]
-              newExpenses[expenseKey] = 0
-            }
+            // Reduce expense payment proportionally
+            // If paying off 50% of balance, reduce payment by 50%
+            const paymentReduction = currentPayment * payoffRatio
+            const newPayment = Math.max(0, currentPayment - paymentReduction)
 
             return {
               ...p,
-              cash: p.cash - amount,
-              liabilities: newLiabilities,
-              expenses: newExpenses,
+              cash: p.cash - actualPayment,
+              liabilities: {
+                ...p.liabilities,
+                [liabilityType]: newBalance,
+              },
+              expenses: {
+                ...p.expenses,
+                [expenseKey]: Math.round(newPayment), // Round to avoid floating point issues
+              },
             }
           }),
           transactions: [
@@ -352,26 +390,128 @@ export const useGameStore = create<GameStore>()(
         }))
       },
 
-      sellAsset: (playerId, assetId, salePrice) => {
+      sellAsset: (playerId, assetId, salePrice, sharesToSell?, pricePerShare?) => {
         const player = get().players.find((p) => p.id === playerId)
         if (!player) return
 
         const asset = player.assets.find((a) => a.id === assetId)
         if (!asset) return
 
+        // Handle stock partial sales
+        if (asset.type === 'stock' && asset.numberOfShares && sharesToSell && pricePerShare) {
+          const isPartialSale = sharesToSell < asset.numberOfShares
+          const proceeds = salePrice // Already calculated as sharesToSell * pricePerShare
+
+          if (isPartialSale) {
+            // Partial sale: update the asset with remaining shares
+            const remainingShares = asset.numberOfShares - sharesToSell
+            const remainingCost = remainingShares * (asset.costPerShare || 0)
+
+            set((state) => ({
+              players: state.players.map((p) =>
+                p.id === playerId
+                  ? {
+                      ...p,
+                      cash: p.cash + proceeds,
+                      assets: p.assets.map((a) =>
+                        a.id === assetId
+                          ? {
+                              ...a,
+                              numberOfShares: remainingShares,
+                              cost: remainingCost,
+                              downPayment: remainingCost,
+                            }
+                          : a
+                      ),
+                    }
+                  : p
+              ),
+              transactions: [
+                ...state.transactions,
+                createTransaction(
+                  player,
+                  'sellAsset',
+                  proceeds,
+                  `Sold ${sharesToSell} shares of ${asset.name} @ $${pricePerShare.toLocaleString()}: +$${proceeds.toLocaleString()} (${remainingShares} shares remaining)`
+                ),
+              ],
+            }))
+          } else {
+            // Full sale: remove the asset
+            set((state) => ({
+              players: state.players.map((p) =>
+                p.id === playerId
+                  ? {
+                      ...p,
+                      cash: p.cash + proceeds,
+                      assets: p.assets.filter((a) => a.id !== assetId),
+                    }
+                  : p
+              ),
+              transactions: [
+                ...state.transactions,
+                createTransaction(
+                  player,
+                  'sellAsset',
+                  proceeds,
+                  `Sold all ${sharesToSell} shares of ${asset.name} @ $${pricePerShare.toLocaleString()}: +$${proceeds.toLocaleString()}`
+                ),
+              ],
+            }))
+          }
+        } else {
+          // Real estate / business sale with mortgage payoff
+          const mortgagePayoff = asset.cost - asset.downPayment
+          const netProceeds = salePrice - mortgagePayoff
+
+          set((state) => ({
+            players: state.players.map((p) =>
+              p.id === playerId
+                ? {
+                    ...p,
+                    cash: p.cash + netProceeds,
+                    assets: p.assets.filter((a) => a.id !== assetId),
+                  }
+                : p
+            ),
+            transactions: [
+              ...state.transactions,
+              createTransaction(
+                player,
+                'sellAsset',
+                netProceeds,
+                mortgagePayoff > 0
+                  ? `Sold ${asset.name} for $${salePrice.toLocaleString()} (paid off $${mortgagePayoff.toLocaleString()} mortgage, net: +$${netProceeds.toLocaleString()})`
+                  : `Sold ${asset.name}: +$${salePrice.toLocaleString()}`
+              ),
+            ],
+          }))
+        }
+      },
+
+      // === WIN CONDITION ===
+
+      markExitedRatRace: (playerId) => {
+        const player = get().players.find((p) => p.id === playerId)
+        if (!player || player.hasExitedRatRace) return
+
+        const passiveIncome = calculatePassiveIncome(player)
+        const totalExpenses = calculateTotalExpenses(player)
+
         set((state) => ({
           players: state.players.map((p) =>
             p.id === playerId
-              ? {
-                  ...p,
-                  cash: p.cash + salePrice,
-                  assets: p.assets.filter((a) => a.id !== assetId),
-                }
+              ? { ...p, hasExitedRatRace: true, exitedRatRaceAt: Date.now() }
               : p
           ),
           transactions: [
             ...state.transactions,
-            createTransaction(player, 'sellAsset', salePrice, `Sold ${asset.name}: +$${salePrice.toLocaleString()}`),
+            createTransaction(
+              player,
+              'exitRatRace',
+              passiveIncome,
+              `🐀➡️🚀 ESCAPED THE RAT RACE! Passive income $${passiveIncome.toLocaleString()}/mo exceeds expenses $${totalExpenses.toLocaleString()}/mo`
+            ),
           ],
         }))
       },
@@ -382,5 +522,11 @@ export const useGameStore = create<GameStore>()(
   )
 )
 
-// Re-export the calculate function for use in components
-export { calculateCashflow }
+// Re-export the calculate functions for use in components
+export {
+  calculateCashflow,
+  calculatePassiveIncome,
+  calculateTotalExpenses,
+  calculateFreedomProgress,
+  hasReachedFreedom,
+}

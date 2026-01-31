@@ -69,6 +69,10 @@ export interface Player {
 
   // Assets (generate passive income)
   assets: Asset[]
+
+  // Win condition tracking
+  hasExitedRatRace: boolean
+  exitedRatRaceAt?: number // Timestamp when they won
 }
 
 // ============================================
@@ -81,6 +85,9 @@ export interface Asset {
   cost: number
   downPayment: number
   cashflow: number // Monthly passive income
+  // Stock-specific fields
+  numberOfShares?: number
+  costPerShare?: number
 }
 
 // ============================================
@@ -96,6 +103,7 @@ export type TransactionType =
   | 'payCash'
   | 'receiveCash'
   | 'addChild'
+  | 'exitRatRace'
 
 export interface Transaction {
   id: string

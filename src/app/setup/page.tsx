@@ -25,6 +25,7 @@ import PlayArrowIcon from '@mui/icons-material/PlayArrow'
 import { useGameStore } from '@/stores/gameStore'
 import { DEFAULT_PROFESSIONS } from '@/utils/professions'
 import ProfessionSelect from '@/components/ProfessionSelect'
+import ConfirmDialog from '@/components/ConfirmDialog'
 
 export default function SetupPage() {
   const router = useRouter()
@@ -33,6 +34,7 @@ export default function SetupPage() {
   const [playerName, setPlayerName] = useState('')
   const [selectedProfessionId, setSelectedProfessionId] = useState('')
   const [error, setError] = useState('')
+  const [playerToRemove, setPlayerToRemove] = useState<{ id: string; name: string } | null>(null)
 
   // Start a new game if not already active
   const handleNewGame = () => {
@@ -159,9 +161,17 @@ export default function SetupPage() {
             </Typography>
 
             {players.length === 0 ? (
-              <Typography variant="body2" color="text.secondary" sx={{ py: 4, textAlign: 'center' }}>
-                No players added yet. Add players to begin the game.
-              </Typography>
+              <Box sx={{ py: 4, textAlign: 'center' }}>
+                <Typography variant="h4" sx={{ mb: 1, opacity: 0.3 }}>
+                  🎲
+                </Typography>
+                <Typography variant="body1" color="text.secondary" sx={{ fontStyle: 'italic', mb: 1 }}>
+                  The bank is ready.
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Add some players to begin!
+                </Typography>
+              </Box>
             ) : (
               <List>
                 {players.map((player, index) => (
@@ -186,7 +196,7 @@ export default function SetupPage() {
                         <IconButton
                           edge="end"
                           aria-label="remove player"
-                          onClick={() => removePlayer(player.id)}
+                          onClick={() => setPlayerToRemove({ id: player.id, name: player.name })}
                           color="error"
                         >
                           <DeleteIcon />
@@ -215,6 +225,22 @@ export default function SetupPage() {
           </Paper>
         </Box>
       )}
+
+      {/* Confirm Remove Player Dialog */}
+      <ConfirmDialog
+        open={playerToRemove !== null}
+        title="Remove Player"
+        message={`Are you sure you want to remove ${playerToRemove?.name || 'this player'}? This cannot be undone.`}
+        confirmLabel="Remove"
+        confirmColor="error"
+        onConfirm={() => {
+          if (playerToRemove) {
+            removePlayer(playerToRemove.id)
+            setPlayerToRemove(null)
+          }
+        }}
+        onCancel={() => setPlayerToRemove(null)}
+      />
     </Container>
   )
 }

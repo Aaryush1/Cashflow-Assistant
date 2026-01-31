@@ -211,7 +211,7 @@ Overview of all players at a glance:
    - Chooses appropriate action
    - Enters any required values (loan amount, asset details, etc.)
    - App updates statement and logs transaction
-5. **Win Condition**: Player's passive income exceeds total expenses
+5. **Win Condition**: Player's passive income exceeds total expenses → Exit the Rat Race!
 
 ### Key Screens
 
@@ -225,13 +225,133 @@ Overview of all players at a glance:
 
 ---
 
+## Exit the Rat Race (Win Condition)
+
+The ultimate goal of Cashflow is to escape the "rat race" — when your passive income exceeds your total expenses, you achieve financial freedom.
+
+### Detection
+
+The app continuously monitors each player's financial status:
+```
+Passive Income = Sum of all asset cashflows
+Total Expenses = All monthly expenses (including children)
+
+WIN CONDITION: Passive Income ≥ Total Expenses
+```
+
+### Progress Tracking
+
+Each player card displays a "Freedom Progress" indicator:
+- Visual progress bar showing `Passive Income / Total Expenses`
+- Percentage display (e.g., "75% to freedom")
+- Color gradient from red (0%) → yellow (50%) → green (100%+)
+
+### Victory Celebration
+
+When a player exits the rat race:
+1. **Confetti explosion** fills the screen
+2. **Victory banner** announces the achievement
+3. **Player card** receives permanent "WINNER" badge
+4. **Sound effect** plays (if sounds enabled)
+5. **Transaction log** records the historic moment
+
+### Competitive Elements
+
+- Players sorted by proximity to freedom (optional)
+- Crown icon on player with highest passive income
+- "Leading" indicator in dashboard header
+
+---
+
+## UI Delight Features
+
+The app includes thoughtful touches that make financial tracking feel rewarding and fun.
+
+### Micro-Animations
+
+| Element | Animation |
+|---------|-----------|
+| Cash values | Numbers roll up/down like a slot machine |
+| Card selection | Gentle bounce effect |
+| Receiving money | Green pulse radiates outward |
+| Paying money | Quick red flash fades out |
+| All number changes | Smooth transition from old → new value |
+
+### Visual Feedback
+
+| State | Visual |
+|-------|--------|
+| Healthy cashflow | Green border glow on player card |
+| Tight cashflow | Yellow/warning border |
+| Negative cashflow | Red border + subtle pulse/tremble |
+| Zero debt achieved | Trophy badge on player card |
+| Liability progress | Small progress ring on each debt item |
+
+### Celebration Moments
+
+| Trigger | Celebration |
+|---------|-------------|
+| Exit rat race | Full confetti + banner + sound |
+| First asset purchased | Sparkle effect + "First investment!" toast |
+| Debt fully paid off | Checkmark animation + toast |
+| All debt eliminated | Trophy badge appears |
+| Positive cashflow achieved | Green flash + encouraging message |
+| Cash milestones ($10k, $50k, $100k) | Achievement toast |
+
+### Personality & Humor
+
+The app speaks with personality through varied action messages:
+
+**Example Payday messages:**
+- "Payday! The 9-to-5 delivers"
+- "Salary deposited. The grind continues"
+- "Direct deposit hits different"
+
+**Example Bank Loan messages:**
+- "The bank approves. They always do... with strings attached"
+- "Loan secured. Remember: debt is a tool, not a lifestyle"
+
+**Example Debt Payoff messages:**
+- "Take that, 24% APR!" (credit card)
+- "🎉 PAID IN FULL! One chain broken"
+
+**Example Exit Rat Race messages:**
+- "🐀➡️🚀 FREEDOM! You've escaped the rat race!"
+- "Your money now works harder than you do"
+
+### Transaction Log Polish
+
+- Emoji prefixes: 💰 income, 💸 expense, 🏠 asset, 👶 child
+- Relative timestamps: "just now", "2 min ago"
+- Color-coded amounts: green (+), red (-), neutral (info)
+
+### Sound Design (Optional)
+
+All sounds toggleable via settings:
+
+| Action | Sound |
+|--------|-------|
+| Payday | Cash register "cha-ching" |
+| Pay cash | Coins dropping |
+| Buy asset | Satisfying "stamp" |
+| Exit rat race | Victory fanfare |
+
+### Hidden Easter Eggs
+
+| Trigger | Effect |
+|---------|--------|
+| Konami code (↑↑↓↓←→←→BA) | Secret surprise |
+| Click logo 5 times | Hidden animation |
+| Reach $1,000,000 cash | "Millionaire" badge |
+
+---
+
 ## Out of Scope (Future Features)
 
 - Deal Tracking: Log deals offered, purchased, and passed
 - Market Board: Passed deals available for others to buy
 - Multi-device Sync: Players view their own statements on phones
-- Fast Track Support: Track big deals once players escape the rat race
-- Win Detection: Automatic alert when passive income exceeds expenses
+- Fast Track Gameplay: Big deals and dream purchases after escaping rat race
 - Export/Import: Save game state, export history to CSV
 - Undo/Redo: Reverse accidental transactions
 
@@ -249,3 +369,8 @@ Overview of all players at a glance:
 8. [ ] Dashboard shows all players with key metrics
 9. [ ] Player statement shows complete financial picture
 10. [ ] App works on tablet-sized screens (primary) and desktop (secondary)
+11. [ ] Exit rat race detected when passive income ≥ expenses
+12. [ ] Victory celebration displays with confetti and banner
+13. [ ] Freedom progress visible on each player card
+14. [ ] UI animations provide satisfying feedback on actions
+15. [ ] Action messages display with varied, personality-filled text
